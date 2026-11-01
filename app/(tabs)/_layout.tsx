@@ -1,40 +1,43 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { Platform, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HapticTab } from "@/components/haptic-tab";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { Platform } from "react-native";
-import { useColors } from "@/hooks/use-colors";
+import { lunara } from "@/constants/lunara";
 
 export default function TabLayout() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
-  const bottomPadding = Platform.OS === "web" ? 12 : Math.max(insets.bottom, 8);
-  const tabBarHeight = 56 + bottomPadding;
+  const bottomPadding = Platform.OS === "web" ? 11 : Math.max(insets.bottom, 8);
+  const tabBarHeight = 58 + bottomPadding;
+
+  const icon = (name: keyof typeof Ionicons.glyphMap) => function LunaraTabIcon({ color }: { color: ColorValue }) {
+    return <Ionicons size={21} name={name} color={color as string} />;
+  };
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.tint,
         headerShown: false,
+        tabBarActiveTintColor: lunara.plum,
+        tabBarInactiveTintColor: "#9B8A91",
         tabBarButton: HapticTab,
+        tabBarLabelStyle: { fontSize: 10, fontWeight: "700", marginTop: 1 },
         tabBarStyle: {
-          paddingTop: 8,
+          paddingTop: 7,
           paddingBottom: bottomPadding,
           height: tabBarHeight,
-          backgroundColor: colors.background,
-          borderTopColor: colors.border,
-          borderTopWidth: 0.5,
+          backgroundColor: "#FFFCFC",
+          borderTopColor: "#F0E4E8",
+          borderTopWidth: 0.7,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Today", tabBarIcon: icon("home-outline") }} />
+      <Tabs.Screen name="calendar" options={{ title: "Calendar", tabBarIcon: icon("calendar-outline") }} />
+      <Tabs.Screen name="log" options={{ title: "Log", tabBarIcon: icon("add-circle-outline") }} />
+      <Tabs.Screen name="insights" options={{ title: "Insights", tabBarIcon: icon("stats-chart-outline") }} />
+      <Tabs.Screen name="profile" options={{ title: "You", tabBarIcon: icon("person-outline") }} />
     </Tabs>
   );
 }
