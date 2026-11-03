@@ -36,8 +36,8 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: "Today", tabBarIcon: icon("home-outline") }} />
       <Tabs.Screen name="calendar" options={{ title: "Calendar", tabBarIcon: icon("calendar-outline") }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarIcon: icon("add-circle-outline") }} />
-      <Tabs.Screen name="insights" options={{ title: "Insights", tabBarIcon: icon("stats-chart-outline") }} />
-      <Tabs.Screen name="profile" options={{ title: "You", tabBarIcon: icon("person-outline") }} />
+      <Tabs.Screen name="insights" options={{ title: "Trends", tabBarIcon: icon("stats-chart-outline") }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: icon("person-outline") }} />
     </Tabs>
   );
 }

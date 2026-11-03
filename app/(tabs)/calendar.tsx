@@ -14,9 +14,9 @@ const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 const statusStyle = (status: DayStatus) => {
   if (status === "recorded") return { backgroundColor: lunara.plum, color: "#FFFFFF" };
-  if (status === "predicted") return { backgroundColor: "#F7DCE6", color: lunara.plum };
-  if (status === "fertile") return { backgroundColor: "#E7F0E5", color: "#59715C" };
-  if (status === "ovulation") return { backgroundColor: "#F8E9CA", color: "#936527" };
+  if (status === "predicted") return { backgroundColor: "#F2BFD0", color: "#612440" };
+  if (status === "fertile") return { backgroundColor: "#CFE2CA", color: "#38533C" };
+  if (status === "ovulation") return { backgroundColor: "#F3D99F", color: "#684815" };
   return { backgroundColor: "transparent", color: lunara.ink };
 };
 
@@ -49,7 +49,7 @@ export default function CalendarScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}><Wordmark compact /><Text style={styles.headerTitle}>Cycle calendar</Text><View style={styles.headerSpacer} /></View>
-        <Text style={styles.intro}>Your rhythm, at a glance.</Text>
+        <Text style={styles.intro}>Tap a day to see what it means.</Text>
 
         <Card style={styles.calendarCard}>
           <View style={styles.monthHeader}>
@@ -68,7 +68,7 @@ export default function CalendarScreen() {
               const isToday = iso === dateToIso(new Date());
               return (
                 <TouchableOpacity key={iso} onPress={() => setSelected(iso)} style={[styles.dayCell, chosen && styles.chosenCell]}>
-                  <View style={[styles.dayMark, { backgroundColor: visual.backgroundColor }, isToday && status === "none" && styles.todayOutline]}>
+                  <View style={[styles.dayMark, { backgroundColor: visual.backgroundColor }, isToday && styles.todayOutline]}>
                     <Text style={[styles.dayText, { color: visual.color }]}>{date.getDate()}</Text>
                   </View>
                   {status === "ovulation" ? <View style={styles.ovulationDot} /> : null}
@@ -78,8 +78,9 @@ export default function CalendarScreen() {
           </View>
           <View style={styles.legend}>
             <Legend color={lunara.plum} label="Logged" />
-            <Legend color="#F7DCE6" label="Predicted" />
-            <Legend color="#E7F0E5" label="Fertile" />
+            <Legend color="#F2BFD0" label="Predicted period" />
+            <Legend color="#CFE2CA" label="Fertile" />
+            <Legend color="#F3D99F" label="Ovulation" />
           </View>
         </Card>
 
@@ -145,8 +146,8 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap" },
   dayCell: { width: "14.285%", aspectRatio: 0.86, alignItems: "center", justifyContent: "center", position: "relative", borderRadius: 15 },
   chosenCell: { backgroundColor: "#FBF0F4" },
-  dayMark: { height: 31, width: 31, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  todayOutline: { borderColor: lunara.rose, borderWidth: 1 },
+  dayMark: { height: 35, width: 35, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  todayOutline: { borderColor: "#B9822C", borderWidth: 2 },
   dayText: { fontSize: 12, fontWeight: "800" },
   ovulationDot: { height: 4, width: 4, borderRadius: 2, backgroundColor: "#BF862A", position: "absolute", bottom: 4 },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: 13, borderTopColor: lunara.line, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 13, marginTop: 9 },

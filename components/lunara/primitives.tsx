@@ -42,9 +42,9 @@ export function IconBubble({ name, tone = "blush", size = 20 }: { name: IconName
   return <View style={[styles.iconBubble, { backgroundColor }]}><Ionicons name={name} size={size} color={color} /></View>;
 }
 
-export function PrimaryButton({ label, onPress, icon, subtle = false }: { label: string; onPress: () => void; icon?: IconName; subtle?: boolean }) {
+export function PrimaryButton({ label, onPress, icon, subtle = false, disabled = false }: { label: string; onPress: () => void; icon?: IconName; subtle?: boolean; disabled?: boolean }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.86} style={[styles.primaryButton, subtle && styles.subtleButton]}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.86} disabled={disabled} accessibilityState={{ disabled }} style={[styles.primaryButton, subtle && styles.subtleButton, disabled && styles.disabledButton]}>
       {icon ? <Ionicons name={icon} size={17} color={subtle ? lunara.plum : "white"} /> : null}
       <Text style={[styles.primaryButtonText, subtle && styles.subtleButtonText]}>{label}</Text>
     </TouchableOpacity>
@@ -96,6 +96,7 @@ const styles = StyleSheet.create({
   iconBubble: { height: 38, width: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   primaryButton: { minHeight: 47, borderRadius: 18, paddingHorizontal: 17, backgroundColor: lunara.plum, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   subtleButton: { backgroundColor: lunara.blushSoft, borderWidth: 1, borderColor: "#F2D8E3" },
+  disabledButton: { opacity: 0.48 },
   primaryButtonText: { color: "white", fontWeight: "800", fontSize: 14 },
   subtleButtonText: { color: lunara.plum },
   miniPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: "#EADFE3", backgroundColor: "#FFFDFD" },
