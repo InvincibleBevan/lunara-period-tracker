@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { CycleRing } from "@/components/lunara/cycle-ring";
-import { Card, IconBubble, MiniPill, SectionHeading, Wordmark } from "@/components/lunara/primitives";
+import { Card, IconBubble, MiniPill, pageStyles, SectionHeading, Wordmark } from "@/components/lunara/primitives";
 import { lunara } from "@/constants/lunara";
 import { useCycleData } from "@/lib/cycle-data";
 import { formatLongDate, formatShortDate, getCycleMetrics } from "@/lib/cycle-utils";
@@ -86,7 +86,7 @@ export default function TodayScreen() {
         </View>
 
         {metrics.hasCycle ? <Card style={styles.windowCard}>
-          <View style={styles.windowIcon}><Ionicons name="leaf-outline" color="#567059" size={19} /></View>
+          <View style={styles.windowIcon}><Ionicons name="leaf-outline" color={lunara.sageDark} size={19} /></View>
           <View style={styles.windowCopy}>
             <Text style={styles.windowEyebrow}>YOUR NEXT WINDOW</Text>
             <Text style={styles.windowTitle}>Fertile days begin {formatShortDate(metrics.fertileStart)}</Text>
@@ -107,16 +107,16 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: lunara.canvas },
-  content: { paddingHorizontal: 20, paddingTop: 12 },
+  safe: pageStyles.safe,
+  content: pageStyles.content,
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  avatar: { height: 38, width: 38, borderRadius: 19, backgroundColor: "#F1DCE6", borderWidth: 1, borderColor: "#E7C8D5", alignItems: "center", justifyContent: "center" },
+  avatar: { height: 38, width: 38, borderRadius: 19, backgroundColor: lunara.blush, borderWidth: 1, borderColor: lunara.predicted, alignItems: "center", justifyContent: "center" },
   avatarText: { color: lunara.plum, fontSize: 16, fontFamily: lunara.serif, fontWeight: "700" },
-  welcomeBlock: { marginTop: 26, marginBottom: 20 },
-  kicker: { color: lunara.rose, fontSize: 11, letterSpacing: 1.15, fontWeight: "800", textTransform: "uppercase", marginBottom: 6 },
-  welcome: { color: lunara.ink, fontSize: 28, lineHeight: 34, fontFamily: lunara.serif },
-  welcomeSub: { color: lunara.muted, fontSize: 14, marginTop: 6, lineHeight: 20 },
-  heroCard: { paddingTop: 16, paddingBottom: 17, borderWidth: 1, borderColor: "#F5EDF0" },
+  welcomeBlock: { marginTop: lunara.spacing.xl, marginBottom: lunara.spacing.lg },
+  kicker: { color: lunara.plum, fontSize: lunara.type.caption, letterSpacing: 1.15, fontWeight: "800", textTransform: "uppercase", marginBottom: 6 },
+  welcome: { color: lunara.ink, fontSize: lunara.type.display, lineHeight: lunara.type.displayLine, fontFamily: lunara.serif },
+  welcomeSub: { color: lunara.muted, fontSize: lunara.type.body, marginTop: 6, lineHeight: 20 },
+  heroCard: { paddingTop: 16, paddingBottom: 17, borderWidth: 1, borderColor: lunara.borderSoft },
   heroTopline: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   phasePill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: lunara.blushSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
   phaseDot: { height: 7, width: 7, borderRadius: 4, backgroundColor: lunara.plum },
@@ -129,24 +129,24 @@ const styles = StyleSheet.create({
   estimateValue: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 21, marginTop: 4 },
   estimateRight: { alignItems: "flex-end" },
   estimateCountdown: { color: lunara.plum, fontFamily: lunara.serif, fontSize: 26, lineHeight: 28 },
-  quickRow: { flexDirection: "row", gap: 9, marginBottom: 25 },
-  quickItem: { flex: 1, backgroundColor: lunara.surface, borderRadius: 20, paddingVertical: 12, alignItems: "center", gap: 6, shadowColor: "#4B2838", shadowOpacity: 0.04, shadowRadius: 12, elevation: 1 },
+  quickRow: { flexDirection: "row", gap: 9, marginBottom: lunara.spacing.section },
+  quickItem: { flex: 1, backgroundColor: lunara.surface, borderRadius: 20, paddingVertical: 12, alignItems: "center", gap: 6, shadowColor: lunara.plumDark, shadowOpacity: 0.04, shadowRadius: 12, elevation: 1 },
   quickText: { color: lunara.ink, fontSize: 12, fontWeight: "800" },
-  windowCard: { flexDirection: "row", alignItems: "center", gap: 13, backgroundColor: "#F4F8F3", marginBottom: 27 },
-  windowIcon: { height: 42, width: 42, borderRadius: 21, backgroundColor: "#E3EEE0", alignItems: "center", justifyContent: "center" },
+  windowCard: { flexDirection: "row", alignItems: "center", gap: 13, backgroundColor: lunara.sageSurface, marginBottom: lunara.spacing.section },
+  windowIcon: { height: 42, width: 42, borderRadius: 21, backgroundColor: lunara.sageTint, alignItems: "center", justifyContent: "center" },
   windowCopy: { flex: 1 },
-  windowEyebrow: { color: "#66806A", fontWeight: "800", fontSize: 10, letterSpacing: 1 },
+  windowEyebrow: { color: lunara.sageLabel, fontWeight: "800", fontSize: lunara.type.label, letterSpacing: 1 },
   windowTitle: { color: lunara.ink, fontSize: 15, fontWeight: "800", marginTop: 3 },
   windowSubtitle: { color: lunara.muted, fontSize: 12, marginTop: 3 },
   noteCard: { backgroundColor: lunara.plum, overflow: "hidden" },
-  noteQuote: { color: "#FFF9FB", fontFamily: lunara.serif, fontSize: 18, lineHeight: 26 },
+  noteQuote: { color: lunara.onPlum, fontFamily: lunara.serif, fontSize: 18, lineHeight: 26 },
   noteFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18 },
-  noteFooterText: { color: "#EBC6D6", fontSize: 11, fontWeight: "600" },
+  noteFooterText: { color: lunara.onPlumMuted, fontSize: lunara.type.caption, fontWeight: "600" },
   bottomSpace: { height: 28 },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
   loadingText: { color: lunara.muted, fontSize: 13 },
-  emptyCycleCard: { alignItems: "flex-start", marginBottom: 26, padding: 20 },
-  emptyCycleTitle: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 23, marginTop: 16 },
+  emptyCycleCard: { alignItems: "flex-start", marginBottom: lunara.spacing.section, padding: 20 },
+  emptyCycleTitle: { color: lunara.ink, fontFamily: lunara.serif, fontSize: lunara.type.sectionTitle, marginTop: 16 },
   emptyCycleText: { color: lunara.muted, fontSize: 13, lineHeight: 19, marginTop: 7, maxWidth: 295 },
   emptyCycleAction: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 16, backgroundColor: lunara.blushSoft, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 14 },
   emptyCycleActionText: { color: lunara.plum, fontSize: 13, fontWeight: "800" },

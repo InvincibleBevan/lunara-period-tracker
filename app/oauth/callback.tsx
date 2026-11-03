@@ -1,10 +1,10 @@
-import { ThemedView } from "@/components/themed-view";
 import * as Api from "@/lib/_core/api";
 import * as Auth from "@/lib/_core/auth";
+import { lunara } from "@/constants/lunara";
 import * as Linking from "expo-linking";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Text } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function OAuthCallback() {
@@ -207,37 +207,61 @@ export default function OAuthCallback() {
   }, [params.code, params.state, params.error, params.sessionToken, params.user, router]);
 
   return (
-    <SafeAreaView className="flex-1" edges={["top", "bottom", "left", "right"]}>
-      <ThemedView className="flex-1 items-center justify-center gap-4 p-5">
+    <SafeAreaView style={styles.safe} edges={["top", "bottom", "left", "right"]}>
+      <View style={styles.content}>
         {status === "processing" && (
           <>
-            <ActivityIndicator size="large" />
-            <Text className="mt-4 text-base leading-6 text-center text-foreground">
+            <ActivityIndicator size="large" color={lunara.plum} />
+            <Text style={styles.bodyText}>
               Completing authentication...
             </Text>
           </>
         )}
         {status === "success" && (
           <>
-            <Text className="text-base leading-6 text-center text-foreground">
+            <Text style={styles.bodyText}>
               Authentication successful!
             </Text>
-            <Text className="text-base leading-6 text-center text-foreground">
+            <Text style={styles.bodyText}>
               Redirecting...
             </Text>
           </>
         )}
         {status === "error" && (
           <>
-            <Text className="mb-2 text-xl font-bold leading-7 text-error">
+            <Text style={styles.errorTitle}>
               Authentication failed
             </Text>
-            <Text className="text-base leading-6 text-center text-foreground">
+            <Text style={styles.bodyText}>
               {errorMessage}
             </Text>
           </>
         )}
-      </ThemedView>
+      </View>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: lunara.canvas },
+  content: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: lunara.spacing.md,
+    padding: lunara.spacing.xl,
+  },
+  bodyText: {
+    color: lunara.ink,
+    fontSize: lunara.type.body,
+    lineHeight: 20,
+    textAlign: "center",
+  },
+  errorTitle: {
+    color: lunara.plum,
+    fontSize: lunara.type.pageTitle,
+    lineHeight: lunara.type.pageTitleLine,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+});

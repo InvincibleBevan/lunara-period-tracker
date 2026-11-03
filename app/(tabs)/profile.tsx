@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Card, ListRow, MiniPill, SectionHeading, ToggleRow, Wordmark } from "@/components/lunara/primitives";
+import { Card, ListRow, MiniPill, pageStyles, SectionHeading, ToggleRow, Wordmark } from "@/components/lunara/primitives";
 import { lunara } from "@/constants/lunara";
 import { useCycleData } from "@/lib/cycle-data";
 
@@ -43,7 +43,7 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}><Wordmark compact /><Text style={styles.headerTitle}>You</Text><View style={styles.headerSpacer} /></View>
+        <View style={pageStyles.header}><Wordmark compact /><Text style={pageStyles.headerTitle}>You</Text><View style={pageStyles.headerSpacer} /></View>
         <View style={styles.profileHero}>
           <View style={styles.profileAvatar}><Text style={styles.profileAvatarText}>{profile.discreetMode ? "•" : profile.firstName.slice(0, 1)}</Text></View>
           <View style={styles.profileCopy}><Text style={styles.profileName}>{profile.discreetMode ? "Private profile" : profile.firstName}</Text><Text style={styles.profileSub}>Your cycle, your pace.</Text></View>
@@ -98,27 +98,24 @@ function Stepper({ label, value, suffix, onSubtract, onAdd }: { label: string; v
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: lunara.canvas },
-  content: { paddingHorizontal: 20, paddingTop: 13 },
-  header: { height: 28, flexDirection: "row", alignItems: "center" },
-  headerTitle: { flex: 1, textAlign: "center", color: lunara.ink, fontFamily: lunara.serif, fontSize: 20 },
-  headerSpacer: { width: 23 },
+  safe: pageStyles.safe,
+  content: pageStyles.content,
   profileHero: { flexDirection: "row", alignItems: "center", marginTop: 24, marginBottom: 28, gap: 13 },
-  profileAvatar: { height: 58, width: 58, borderRadius: 29, backgroundColor: "#EFD8E3", borderWidth: 1, borderColor: "#E1BFCF", alignItems: "center", justifyContent: "center" },
+  profileAvatar: { height: 58, width: 58, borderRadius: 29, backgroundColor: lunara.blush, borderWidth: 1, borderColor: lunara.predicted, alignItems: "center", justifyContent: "center" },
   profileAvatarText: { color: lunara.plum, fontFamily: lunara.serif, fontSize: 27, fontWeight: "700" },
   profileCopy: { flex: 1 },
-  profileName: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 24 },
+  profileName: { color: lunara.ink, fontFamily: lunara.serif, fontSize: lunara.type.cardTitle },
   profileSub: { color: lunara.muted, marginTop: 3, fontSize: 13 },
-  settingsCard: { paddingVertical: 3, marginBottom: 26 },
+  settingsCard: { paddingVertical: 3, marginBottom: lunara.spacing.section },
   editRight: { color: lunara.plum, fontSize: 11, fontWeight: "800" },
   stepper: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, padding: 11, borderRadius: 14, backgroundColor: lunara.blushSoft },
   stepperLabel: { color: lunara.muted, fontSize: 12, fontWeight: "700" },
   stepperControls: { flexDirection: "row", alignItems: "center", gap: 9 },
   stepperButton: { height: 28, width: 28, borderRadius: 14, backgroundColor: "white", alignItems: "center", justifyContent: "center" },
   stepperValue: { color: lunara.plumDark, fontSize: 12, fontWeight: "800", minWidth: 49, textAlign: "center" },
-  goalWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 26 },
+  goalWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: lunara.spacing.section },
   reminderCard: { paddingVertical: 3 },
-  reminderNote: { color: lunara.muted, fontSize: 11, lineHeight: 16, marginTop: 9, marginBottom: 26, paddingHorizontal: 2 },
+  reminderNote: { color: lunara.muted, fontSize: lunara.type.caption, lineHeight: 16, marginTop: 9, marginBottom: lunara.spacing.section, paddingHorizontal: 2 },
   privacyCard: { paddingVertical: 3 },
   notice: { flexDirection: "row", alignItems: "flex-start", gap: 7, backgroundColor: lunara.blushSoft, borderRadius: 14, padding: 12, marginTop: 13 },
   noticeText: { flex: 1, color: lunara.plumDark, fontSize: 12, lineHeight: 17 },
@@ -126,7 +123,7 @@ const styles = StyleSheet.create({
   footerMark: { height: 27, width: 27, borderRadius: 14, backgroundColor: lunara.blush, alignItems: "center", justifyContent: "center" },
   footerText: { flex: 1, color: lunara.muted, fontSize: 11, lineHeight: 16 },
   modalOverlay: { flex: 1, backgroundColor: "rgba(50, 35, 44, 0.36)", padding: 25, justifyContent: "center" },
-  modalCard: { backgroundColor: "#FFFFFF", borderRadius: 28, padding: 22 },
+  modalCard: { backgroundColor: lunara.surface, borderRadius: lunara.radii.card, padding: 22 },
   modalIcon: { height: 44, width: 44, borderRadius: 22, backgroundColor: lunara.blush, alignItems: "center", justifyContent: "center", marginBottom: 14 },
   modalTitle: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 24 },
   modalText: { color: lunara.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },

@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Today"},{"path":"/calendar","title":"Cycle calendar"},{"path":"/log","title":"Daily log"},{"path":"/insights","title":"Insights"},{"path":"/profile","title":"Profile"},{"path":"/onboarding","title":"Onboarding"},{"path":"/oauth/callback","title":"Authentication callback"},{"path":"/dev/theme-lab","title":"Theme lab"}]}

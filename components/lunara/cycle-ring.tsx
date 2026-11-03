@@ -12,7 +12,7 @@ export function CycleRing({ day, cycleLength, phase }: { day: number; cycleLengt
 
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <Circle cx={center} cy={center} r={radius} fill="none" stroke="#F3E2E9" strokeWidth={13} />
+      <Circle cx={center} cy={center} r={radius} fill="none" stroke={lunara.blush} strokeWidth={13} />
       <Circle cx={center} cy={center} r={radius} fill="none" stroke={lunara.plum} strokeWidth={13} strokeLinecap="round" strokeDasharray={`${circumference} ${circumference}`} strokeDashoffset={dashOffset} transform={`rotate(-90 ${center} ${center})`} />
       <SvgText x={center} y={82} textAnchor="middle" fill={lunara.plumDark} fontFamily={lunara.serif} fontSize={46} fontWeight="700">{day}</SvgText>
       <SvgText x={center} y={108} textAnchor="middle" fill={lunara.muted} fontSize={11} fontWeight="700" letterSpacing={1.4}>CYCLE DAY</SvgText>

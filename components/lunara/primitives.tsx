@@ -5,6 +5,7 @@ import { StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 import { lunara } from "@/constants/lunara";
 
 type IconName = keyof typeof Ionicons.glyphMap;
+const CHEVRON_COLOR = lunara.mutedLight;
 
 export function Card({ children, style }: { children: ReactNode; style?: object }) {
   return <View style={[styles.card, style]}>{children}</View>;
@@ -34,9 +35,9 @@ export function SectionHeading({ eyebrow, title, action, onAction }: { eyebrow?:
 export function IconBubble({ name, tone = "blush", size = 20 }: { name: IconName; tone?: "blush" | "sage" | "gold" | "plum"; size?: number }) {
   const colors = {
     blush: [lunara.blush, lunara.plum],
-    sage: [lunara.sageSoft, "#567059"],
-    gold: [lunara.goldSoft, "#9B6925"],
-    plum: [lunara.plum, "#FFFFFF"],
+    sage: [lunara.sageSoft, lunara.sageDark],
+    gold: [lunara.goldSoft, lunara.goldDark],
+    plum: [lunara.plum, lunara.surface],
   } as const;
   const [backgroundColor, color] = colors[tone];
   return <View style={[styles.iconBubble, { backgroundColor }]}><Ionicons name={name} size={size} color={color} /></View>;
@@ -65,7 +66,7 @@ export function ToggleRow({ icon, title, subtitle, value, onValueChange, last = 
         <Text style={styles.toggleTitle}>{title}</Text>
         {subtitle ? <Text style={styles.toggleSubtitle}>{subtitle}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onValueChange} trackColor={{ false: "#E6DCE0", true: "#C97A99" }} thumbColor={value ? lunara.plum : "#FFFFFF"} />
+      <Switch value={value} onValueChange={onValueChange} trackColor={{ false: lunara.line, true: lunara.roseLift }} thumbColor={value ? lunara.plum : lunara.surface} />
     </View>
   );
 }
@@ -78,28 +79,28 @@ export function ListRow({ icon, title, subtitle, onPress, last = false, right }:
         <Text style={styles.toggleTitle}>{title}</Text>
         {subtitle ? <Text style={styles.toggleSubtitle}>{subtitle}</Text> : null}
       </View>
-      {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color="#B3A4AA" /> : null)}
+      {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={CHEVRON_COLOR} /> : null)}
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: lunara.surface, borderRadius: 26, padding: 18, shadowColor: "#4B2838", shadowOpacity: 0.07, shadowOffset: { width: 0, height: 9 }, shadowRadius: 22, elevation: 2 },
+  card: { backgroundColor: lunara.surface, borderRadius: lunara.radii.card, padding: 18, shadowColor: lunara.plumDark, shadowOpacity: 0.07, shadowOffset: { width: 0, height: 9 }, shadowRadius: 22, elevation: 2 },
   wordmarkWrap: { flexDirection: "row", alignItems: "center", gap: 8 },
   wordmarkMark: { width: 23, height: 23, borderRadius: 13, backgroundColor: lunara.plum, overflow: "hidden" },
   wordmarkCut: { position: "absolute", width: 21, height: 21, borderRadius: 11, backgroundColor: lunara.canvas, top: -5, right: -4 },
   wordmark: { fontFamily: lunara.serif, color: lunara.plumDark, fontSize: 15, letterSpacing: 3.2, fontWeight: "700" },
-  sectionHeading: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 12 },
-  eyebrow: { color: lunara.rose, fontSize: 11, fontWeight: "800", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 3 },
-  sectionTitle: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 23, lineHeight: 28 },
+  sectionHeading: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: lunara.spacing.sm },
+  eyebrow: { color: lunara.plum, fontSize: lunara.type.caption, fontWeight: "800", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 3 },
+  sectionTitle: { color: lunara.ink, fontFamily: lunara.serif, fontSize: lunara.type.sectionTitle, lineHeight: lunara.type.sectionTitleLine },
   textAction: { color: lunara.plum, fontSize: 13, fontWeight: "700", paddingBottom: 3 },
   iconBubble: { height: 38, width: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
-  primaryButton: { minHeight: 47, borderRadius: 18, paddingHorizontal: 17, backgroundColor: lunara.plum, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
-  subtleButton: { backgroundColor: lunara.blushSoft, borderWidth: 1, borderColor: "#F2D8E3" },
+  primaryButton: { minHeight: 47, borderRadius: lunara.radii.control, paddingHorizontal: 17, backgroundColor: lunara.plum, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  subtleButton: { backgroundColor: lunara.blushSoft, borderWidth: 1, borderColor: lunara.predicted },
   disabledButton: { opacity: 0.48 },
   primaryButtonText: { color: "white", fontWeight: "800", fontSize: 14 },
   subtleButtonText: { color: lunara.plum },
-  miniPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: "#EADFE3", backgroundColor: "#FFFDFD" },
+  miniPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: lunara.line, backgroundColor: lunara.surface },
   miniPillText: { color: lunara.muted, fontSize: 12, fontWeight: "700" },
   toggleRow: { minHeight: 66, paddingVertical: 11, flexDirection: "row", alignItems: "center", gap: 11 },
   listRow: { minHeight: 66, paddingVertical: 11, flexDirection: "row", alignItems: "center", gap: 11 },
@@ -107,4 +108,26 @@ const styles = StyleSheet.create({
   toggleCopy: { flex: 1 },
   toggleTitle: { color: lunara.ink, fontSize: 14, fontWeight: "700" },
   toggleSubtitle: { color: lunara.muted, fontSize: 12, lineHeight: 16, marginTop: 2 },
+});
+
+export const pageStyles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: lunara.canvas },
+  content: { paddingHorizontal: lunara.spacing.page, paddingTop: lunara.spacing.pageTop },
+  header: { height: 32, flexDirection: "row", alignItems: "center" },
+  headerTitle: {
+    flex: 1,
+    textAlign: "center",
+    color: lunara.ink,
+    fontFamily: lunara.serif,
+    fontSize: lunara.type.pageTitle,
+    lineHeight: lunara.type.pageTitleLine,
+  },
+  headerSpacer: { width: 23 },
+  intro: {
+    color: lunara.muted,
+    marginTop: lunara.spacing.md,
+    fontSize: lunara.type.body,
+    lineHeight: 20,
+    marginBottom: lunara.spacing.lg,
+  },
 });

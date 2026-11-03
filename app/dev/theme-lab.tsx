@@ -55,7 +55,7 @@ export default function ThemeLabScreen() {
   }, []);
 
   return (
-    <ScreenContainer className="p-5">
+    <ScreenContainer className="px-5 pt-4">
       <ScrollView className="flex-1">
         <View className="gap-4 pb-8">
           <View className="flex-row gap-2">
@@ -110,8 +110,8 @@ export default function ThemeLabScreen() {
             ))}
           </View>
 
-          <ThemedView className="rounded-2xl border border-border p-4">
-            <Text className="text-lg font-bold text-foreground">
+          <ThemedView className="rounded-3xl border border-border p-5">
+            <Text className="text-xl font-bold text-foreground">
               Tailwind tokens
             </Text>
             <Text className="mt-1 text-sm text-muted">
@@ -203,8 +203,8 @@ export default function ThemeLabScreen() {
             </View>
           </ThemedView>
 
-          <ThemedView className="rounded-2xl border border-border p-4">
-            <Text className="text-lg font-bold text-foreground">
+          <ThemedView className="rounded-3xl border border-border p-5">
+            <Text className="text-xl font-bold text-foreground">
               Palette values
             </Text>
             <Text className="mt-1 text-sm text-muted">

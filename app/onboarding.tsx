@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
-import { Card, PrimaryButton, Wordmark } from "@/components/lunara/primitives";
+import { Card, pageStyles, PrimaryButton, Wordmark } from "@/components/lunara/primitives";
 import { lunara } from "@/constants/lunara";
 import { useCycleData } from "@/lib/cycle-data";
 import { dateToIso, formatLongDate, formatMonth } from "@/lib/cycle-utils";
@@ -53,7 +53,7 @@ export default function OnboardingScreen() {
 
         <Card style={styles.formCard}>
           <Text style={styles.fieldLabel}>YOUR NAME (OPTIONAL)</Text>
-          <TextInput value={firstName} onChangeText={setFirstName} placeholder="What should we call you?" placeholderTextColor="#AA9BA2" style={styles.nameInput} autoCapitalize="words" returnKeyType="done" />
+          <TextInput value={firstName} onChangeText={setFirstName} placeholder="What should we call you?" placeholderTextColor={lunara.mutedLight} style={styles.nameInput} autoCapitalize="words" returnKeyType="done" />
           <View style={styles.divider} />
           <Stepper label="Cycle length" hint="From one period start to the next" value={cycleLength} min={21} max={45} onChange={setCycleLength} />
           <View style={styles.divider} />
@@ -69,7 +69,7 @@ export default function OnboardingScreen() {
           <View style={styles.monthHeader}>
             <TouchableOpacity accessibilityLabel="Previous month" style={styles.monthArrow} onPress={() => setShownMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}><Ionicons name="chevron-back" size={18} color={lunara.plum} /></TouchableOpacity>
             <Text style={styles.monthTitle}>{formatMonth(shownMonth)}</Text>
-            <TouchableOpacity accessibilityLabel="Next month" disabled={isCurrentMonth} style={[styles.monthArrow, isCurrentMonth && styles.disabledArrow]} onPress={() => setShownMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}><Ionicons name="chevron-forward" size={18} color={isCurrentMonth ? "#CBBFC4" : lunara.plum} /></TouchableOpacity>
+            <TouchableOpacity accessibilityLabel="Next month" disabled={isCurrentMonth} style={[styles.monthArrow, isCurrentMonth && styles.disabledArrow]} onPress={() => setShownMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}><Ionicons name="chevron-forward" size={18} color={isCurrentMonth ? lunara.mutedLight : lunara.plum} /></TouchableOpacity>
           </View>
           <View style={styles.weekRow}>{["S", "M", "T", "W", "T", "F", "S"].map((day, index) => <Text key={`${day}-${index}`} style={styles.weekday}>{day}</Text>)}</View>
           <View style={styles.grid}>{dates.map((date, index) => {
@@ -93,20 +93,20 @@ export default function OnboardingScreen() {
 }
 
 function Stepper({ label, hint, value, min, max, onChange }: { label: string; hint: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
-  return <View style={styles.stepperRow}><View style={styles.stepperCopy}><Text style={styles.stepperLabel}>{label}</Text><Text style={styles.stepperHint}>{hint}</Text></View><View style={styles.stepperControl}><TouchableOpacity accessibilityLabel={`Decrease ${label}`} style={styles.stepperButton} disabled={value <= min} onPress={() => onChange(Math.max(min, value - 1))}><Ionicons name="remove" size={16} color={value <= min ? "#CBBFC4" : lunara.plum} /></TouchableOpacity><Text style={styles.stepperValue}>{value}<Text style={styles.stepperDays}> days</Text></Text><TouchableOpacity accessibilityLabel={`Increase ${label}`} style={styles.stepperButton} disabled={value >= max} onPress={() => onChange(Math.min(max, value + 1))}><Ionicons name="add" size={16} color={value >= max ? "#CBBFC4" : lunara.plum} /></TouchableOpacity></View></View>;
+  return <View style={styles.stepperRow}><View style={styles.stepperCopy}><Text style={styles.stepperLabel}>{label}</Text><Text style={styles.stepperHint}>{hint}</Text></View><View style={styles.stepperControl}><TouchableOpacity accessibilityLabel={`Decrease ${label}`} style={styles.stepperButton} disabled={value <= min} onPress={() => onChange(Math.max(min, value - 1))}><Ionicons name="remove" size={16} color={value <= min ? lunara.mutedLight : lunara.plum} /></TouchableOpacity><Text style={styles.stepperValue}>{value}<Text style={styles.stepperDays}> days</Text></Text><TouchableOpacity accessibilityLabel={`Increase ${label}`} style={styles.stepperButton} disabled={value >= max} onPress={() => onChange(Math.min(max, value + 1))}><Ionicons name="add" size={16} color={value >= max ? lunara.mutedLight : lunara.plum} /></TouchableOpacity></View></View>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: lunara.canvas },
-  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 20 },
+  safe: pageStyles.safe,
+  content: { ...pageStyles.content, flexGrow: 1, paddingBottom: lunara.spacing.lg },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  stepLabel: { color: lunara.rose, letterSpacing: 1.15, fontSize: 10, fontWeight: "800" },
-  title: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 29, lineHeight: 35, marginTop: 21 },
-  subtitle: { color: lunara.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  formCard: { marginTop: 17, padding: 15 },
+  stepLabel: { color: lunara.plum, letterSpacing: 1.15, fontSize: lunara.type.label, fontWeight: "800" },
+  title: { color: lunara.ink, fontFamily: lunara.serif, fontSize: lunara.type.display, lineHeight: lunara.type.displayLine, marginTop: lunara.spacing.lg },
+  subtitle: { color: lunara.muted, fontSize: lunara.type.body, lineHeight: 20, marginTop: 6 },
+  formCard: { marginTop: 17, padding: 18 },
   fieldLabel: { color: lunara.muted, fontSize: 9, letterSpacing: 1, fontWeight: "800" },
   nameInput: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 18, paddingVertical: 7, paddingHorizontal: 0 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: lunara.line, marginVertical: 10 },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: lunara.line, marginVertical: lunara.spacing.xs },
   stepperRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   stepperCopy: { flex: 1 },
   stepperLabel: { color: lunara.ink, fontSize: 14, fontWeight: "800" },
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   calendarCard: { padding: 12 },
   monthHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   monthArrow: { height: 29, width: 29, borderRadius: 15, backgroundColor: lunara.blushSoft, alignItems: "center", justifyContent: "center" },
-  disabledArrow: { backgroundColor: "#F5F1F2" },
+  disabledArrow: { backgroundColor: lunara.controlSurface },
   monthTitle: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 17 },
   weekRow: { flexDirection: "row", marginBottom: 3 },
   weekday: { flex: 1, color: lunara.muted, textAlign: "center", fontSize: 9, fontWeight: "800" },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   selectedDay: { backgroundColor: lunara.plum },
   selectedDayNumber: { color: "white", fontWeight: "900" },
   todayOutline: { borderColor: lunara.rose, borderWidth: 1.5 },
-  futureDay: { color: "#D5CBD0" },
+  futureDay: { color: lunara.mutedLight },
   colorHint: { flexDirection: "row", alignItems: "center", gap: 6, borderTopColor: lunara.line, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, marginTop: 4 },
   colorDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: lunara.plum },
   colorHintText: { color: lunara.muted, fontSize: 9, flex: 1 },

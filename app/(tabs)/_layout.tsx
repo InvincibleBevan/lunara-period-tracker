@@ -20,15 +20,15 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: lunara.plum,
-        tabBarInactiveTintColor: "#9B8A91",
+        tabBarInactiveTintColor: lunara.muted,
         tabBarButton: HapticTab,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: "700", marginTop: 1 },
+        tabBarLabelStyle: { fontSize: lunara.type.label, fontWeight: "700", marginTop: 1 },
         tabBarStyle: {
           paddingTop: 7,
           paddingBottom: bottomPadding,
           height: tabBarHeight,
-          backgroundColor: "#FFFCFC",
-          borderTopColor: "#F0E4E8",
+          backgroundColor: lunara.surface,
+          borderTopColor: lunara.line,
           borderTopWidth: 0.7,
         },
       }}
