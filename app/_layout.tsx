@@ -17,6 +17,7 @@ import {
 import type { EdgeInsets, Metrics, Rect } from "react-native-safe-area-context";
 
 import { CycleProvider } from "@/lib/cycle-data";
+import { BackupSyncProvider } from "@/lib/secure-backup/sync";
 import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
 
@@ -53,12 +54,14 @@ export default function RootLayout() {
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>
           <CycleProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="onboarding" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
-              <Stack.Screen name="oauth/callback" />
-            </Stack>
-            <StatusBar style="dark" />
+            <BackupSyncProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="onboarding" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+                <Stack.Screen name="oauth/callback" />
+              </Stack>
+              <StatusBar style="dark" />
+            </BackupSyncProvider>
           </CycleProvider>
         </QueryClientProvider>
       </trpc.Provider>

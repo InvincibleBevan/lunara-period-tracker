@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, ListRow, MiniPill, pageStyles, SectionHeading, ToggleRow, Wordmark } from "@/components/lunara/primitives";
 import { lunara } from "@/constants/lunara";
 import { useCycleData } from "@/lib/cycle-data";
+import { SecureBackupCard } from "@/components/lunara/secure-backup-card";
 
 const GOALS = ["Understand my patterns", "Plan ahead", "Prepare appointments", "Try to conceive"];
 
@@ -67,6 +68,8 @@ export default function ProfileScreen() {
           <ToggleRow icon="create-outline" title="Daily check-in" subtitle="A private moment to log how you feel" value={profile.reminderPreferences.daily} onValueChange={(value) => toggleReminder("daily", value)} last />
         </Card>
         <Text style={styles.reminderNote}>Preferences are stored privately on this device. Turn off any reminder whenever you need quiet.</Text>
+
+        <SecureBackupCard />
 
         <SectionHeading eyebrow="Privacy first" title="Your data, held close" />
         <Card style={styles.privacyCard}>

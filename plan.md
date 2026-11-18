@@ -1,0 +1,25 @@
+# Lunara secure backup and sync plan
+
+## Product outcome
+
+Extend the existing Expo mobile app with an explicit, optional profile/cycle-data backup. Keep the current local AsyncStorage store and its offline behavior as the default. Do not migrate existing data to a server unless the user signs in and opts in. Show clear account, encryption, recovery, sync, conflict, pause, and cloud-deletion states in the Profile screen.
+
+## Architecture and project structure
+
+- `lib/cycle-data.tsx` remains the source of truth for the complete on-device `CycleData` object (profile, cycle history, daily logs). Add a deliberate replace action for a user-approved restore.
+- `lib/secure-backup/crypto.ts` validates and serializes a bounded snapshot, derives a 256-bit key using PBKDF2-HMAC-SHA-256 (600,000 iterations and a fresh 16-byte salt), then encrypts/decrypts it using Expo Crypto AES-256-GCM with a fresh 12-byte nonce and authenticated format/salt metadata. Require a passphrase of at least 12 characters. Limit the serialized snapshot to 4 MiB. Plaintext, passphrase, and derived key remain on-device.
+- `lib/secure-backup/api.ts` calls the existing server with its established web-cookie/native-Bearer authentication. It sends only the encrypted payload and revision precondition.
+- `lib/secure-backup/sync.tsx` owns account-bound opt-in settings, native SecureStore key remembrance (only by explicit user choice), web tab-memory key handling, secure local sync markers, automatic encrypted uploads after local edits, and explicit restore/keep-this-device conflict resolution. The first successful setup on an empty device may restore only after the user supplies the passphrase; divergent populated local and cloud copies are never automatically merged or overwritten.
+- `components/lunara/secure-backup-card.tsx` adds a compact privacy-forward Profile section with sign-in, consent, setup/unlock, optional native key remembrance, restore/conflict, pause/resume, and confirmed cloud deletion. Pause retains the cloud copy; cloud deletion disables sync and leaves local entries unchanged.
+- `server/secure-backup.ts` exposes authenticated GET/PUT/DELETE endpoints. Ownership is determined only from the validated Manus session, never from a client user ID. Validate encrypted format, cryptographic parameter sizes, ciphertext encoding, and size before persistence. Use a revision compare-and-swap and return the latest copy on conflict.
+- `server/db.ts`, `drizzle/schema.ts`, and a committed additive migration add one latest encrypted snapshot per existing user, with a cascading foreign key. The database stores only format version, random salt/nonce, ciphertext, revision, and update time—no readable menstrual data or key.
+- `constants/oauth.ts`, `server/_core/oauth.ts`, `server/_core/sdk.ts`, and `app/oauth/callback.tsx` use the starter's documented Manus OAuth contract. Browser state is issued server-side and bound to a short-lived HTTP-only nonce cookie; native state uses a random nonce saved in SecureStore and checked once on callback. Existing session handling remains in place.
+- `app/_layout.tsx` nests the backup-sync provider inside the existing cycle-data provider; no new application framework or server listener is introduced. Keep the existing Lunara colors, typography, and restrained card/control language.
+
+## Privacy and failure behavior
+
+Backup stays off until the user signs in, enters and confirms a recovery passphrase, and accepts a clear consent checkbox. Never send a passphrase or unencrypted profile/cycle content. Web does not persist the derived key beyond the current tab; native storage of the derived key is optional and explicit. Losing the passphrase prevents restoring a cloud copy. Network/authentication/storage errors leave the local copy usable. Revision mismatch stops writes and asks the user to choose. Pausing and cloud deletion are separate controls; deletion requires confirmation and does not delete local data.
+
+## Implementation dependencies and serving
+
+Reuse the installed Expo Crypto AES-GCM and random-byte support, `@noble/hashes` for yielding PBKDF2-HMAC-SHA-256, Expo SecureStore, the existing Manus OAuth/session system, Express API, Drizzle/MySQL managed database, and existing Expo Metro/API ports. Do not add an independent authentication provider or a second server. Apply only the additive backup-table migration; the managed development and published deployments share the database.

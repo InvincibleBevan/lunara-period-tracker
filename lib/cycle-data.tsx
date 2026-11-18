@@ -14,6 +14,7 @@ type CycleContextValue = {
   saveLog: (date: string, patch: Partial<DailyLog>) => void;
   updateCycle: (id: string, patch: Partial<PeriodCycle>) => void;
   addPeriod: (startDate: string, duration?: number) => void;
+  replaceData: (data: CycleData) => void;
   clearLocalData: () => Promise<void>;
 };
 
@@ -89,6 +90,7 @@ export function CycleProvider({ children }: { children: React.ReactNode }) {
       };
       return { ...current, cycles: [next, ...current.cycles] };
     }),
+    replaceData: (replacement) => setData(replacement),
     clearLocalData: async () => {
       skipNextPersist.current = true;
       await AsyncStorage.multiRemove([STORAGE_KEY, LEGACY_STORAGE_KEY]);

@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, longtext, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,14 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/** One latest, client-encrypted Lunara snapshot per signed-in user. */
+export const secureBackups = mysqlTable("lunara_secure_backups", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  formatVersion: int("formatVersion").notNull(),
+  salt: varchar("salt", { length: 64 }).notNull(),
+  nonce: varchar("nonce", { length: 64 }).notNull(),
+  ciphertext: longtext("ciphertext").notNull(),
+  revision: int("revision").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

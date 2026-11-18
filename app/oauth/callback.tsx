@@ -1,10 +1,11 @@
 import * as Api from "@/lib/_core/api";
 import * as Auth from "@/lib/_core/auth";
+import { consumeNativeOAuthState } from "@/constants/oauth";
 import { lunara } from "@/constants/lunara";
 import * as Linking from "expo-linking";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function OAuthCallback() {
@@ -150,6 +151,12 @@ export default function OAuthCallback() {
           console.error("[OAuth] Missing code or state parameter");
           setStatus("error");
           setErrorMessage("Missing code or state parameter");
+          return;
+        }
+
+        if (Platform.OS !== "web" && !(await consumeNativeOAuthState(state))) {
+          setStatus("error");
+          setErrorMessage("This sign-in link is no longer valid. Start sign-in again.");
           return;
         }
 

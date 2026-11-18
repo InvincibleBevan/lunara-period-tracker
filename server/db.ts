@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, secureBackups, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,72 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export type SecureBackupPayload = {
+  formatVersion: number;
+  salt: string;
+  nonce: string;
+  ciphertext: string;
+};
+
+export type SecureBackupRecord = typeof secureBackups.$inferSelect;
+
+export async function getSecureBackup(userId: number): Promise<SecureBackupRecord | null> {
+  const db = await getDb();
+  if (!db) throw new Error("Backup storage is unavailable.");
+  const [record] = await db.select().from(secureBackups).where(eq(secureBackups.userId, userId)).limit(1);
+  return record ?? null;
+}
+
+export async function saveSecureBackup(
+  userId: number,
+  expectedRevision: number,
+  payload: SecureBackupPayload,
+): Promise<{ saved: true; backup: SecureBackupRecord } | { conflict: true; backup: SecureBackupRecord | null }> {
+  const db = await getDb();
+  if (!db) throw new Error("Backup storage is unavailable.");
+
+  try {
+    return await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(secureBackups)
+        .where(eq(secureBackups.userId, userId)).limit(1).for("update");
+      const currentRevision = current?.revision ?? 0;
+      if (currentRevision !== expectedRevision) return { conflict: true as const, backup: current ?? null };
+
+      const revision = currentRevision + 1;
+      if (current) {
+        await tx.update(secureBackups).set({ ...payload, revision, updatedAt: new Date() })
+          .where(and(eq(secureBackups.userId, userId), eq(secureBackups.revision, expectedRevision)));
+      } else {
+        await tx.insert(secureBackups).values({ userId, ...payload, revision });
+      }
+      const [saved] = await tx.select().from(secureBackups).where(eq(secureBackups.userId, userId)).limit(1);
+      if (!saved) throw new Error("Backup could not be saved.");
+      return { saved: true as const, backup: saved };
+    });
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code === "ER_DUP_ENTRY" || code === "1062") {
+      return { conflict: true, backup: await getSecureBackup(userId) };
+    }
+    throw error;
+  }
+}
+
+export async function deleteSecureBackup(
+  userId: number,
+  expectedRevision: number,
+): Promise<{ deleted: true } | { conflict: true; backup: SecureBackupRecord | null }> {
+  const db = await getDb();
+  if (!db) throw new Error("Backup storage is unavailable.");
+  return db.transaction(async (tx) => {
+    const [current] = await tx.select().from(secureBackups)
+      .where(eq(secureBackups.userId, userId)).limit(1).for("update");
+    if (!current) return { deleted: true as const };
+    if (current.revision !== expectedRevision) return { conflict: true as const, backup: current };
+    await tx.delete(secureBackups).where(and(
+      eq(secureBackups.userId, userId),
+      eq(secureBackups.revision, expectedRevision),
+    ));
+    return { deleted: true as const };
+  });
+}

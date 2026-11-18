@@ -1,11 +1,45 @@
 import { ONE_YEAR_MS } from "../../shared/const.js";
 import type { Express, Request, Response } from "express";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { parse as parseCookies } from "cookie";
 import { getUserByOpenId, upsertUser } from "../db";
 import {
   getSessionCookieName,
   getSessionCookieOptions,
 } from "./cookies";
 import { sdk } from "./sdk";
+
+const OAUTH_STATE_COOKIE = "lunara_oauth_state";
+const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
+
+type OAuthState = { redirectUri: string; nonce: string };
+
+function decodeOAuthState(state: string): OAuthState | null {
+  try {
+    const parsed = JSON.parse(Buffer.from(state, "base64").toString("utf8")) as Record<string, unknown>;
+    if (typeof parsed.redirectUri !== "string" || typeof parsed.nonce !== "string") return null;
+    const redirect = new URL(parsed.redirectUri);
+    if (redirect.pathname !== "/api/oauth/callback" || redirect.search || redirect.hash || redirect.username || redirect.password) return null;
+    if (redirect.protocol !== "https:" && !(redirect.protocol === "http:" && ["localhost", "127.0.0.1"].includes(redirect.hostname))) return null;
+    return { redirectUri: parsed.redirectUri, nonce: parsed.nonce };
+  } catch {
+    return null;
+  }
+}
+
+function setOAuthStateCookie(req: Request, res: Response, nonce: string, clear = false) {
+  const options = { ...getSessionCookieOptions(req), path: "/api/oauth", maxAge: clear ? 0 : OAUTH_STATE_MAX_AGE_MS };
+  if (clear) res.clearCookie(OAUTH_STATE_COOKIE, options);
+  else res.cookie(OAUTH_STATE_COOKIE, nonce, options);
+}
+
+function stateCookieMatches(req: Request, nonce: string): boolean {
+  const supplied = req.headers.cookie ? parseCookies(req.headers.cookie)[OAUTH_STATE_COOKIE] : undefined;
+  if (!supplied) return false;
+  const expectedBytes = Buffer.from(nonce);
+  const suppliedBytes = Buffer.from(supplied);
+  return suppliedBytes.length === expectedBytes.length && timingSafeEqual(suppliedBytes, expectedBytes);
+}
 
 function getQueryParam(req: Request, key: string): string | undefined {
   const value = req.query[key];
@@ -65,6 +99,22 @@ function buildUserResponse(
 }
 
 export function registerOAuthRoutes(app: Express) {
+  app.post("/api/oauth/state", (req: Request, res: Response) => {
+    const redirectUri = req.body?.redirectUri;
+    if (typeof redirectUri !== "string") {
+      res.status(400).json({ error: "A valid sign-in callback is required." });
+      return;
+    }
+    const nonce = randomBytes(32).toString("hex");
+    const stateObject = decodeOAuthState(Buffer.from(JSON.stringify({ redirectUri, nonce })).toString("base64"));
+    if (!stateObject) {
+      res.status(400).json({ error: "A valid sign-in callback is required." });
+      return;
+    }
+    setOAuthStateCookie(req, res, nonce);
+    res.json({ state: Buffer.from(JSON.stringify(stateObject)).toString("base64") });
+  });
+
   app.get("/api/oauth/callback", async (req: Request, res: Response) => {
     const code = getQueryParam(req, "code");
     const state = getQueryParam(req, "state");
@@ -73,6 +123,14 @@ export function registerOAuthRoutes(app: Express) {
       res.status(400).json({ error: "code and state are required" });
       return;
     }
+
+    const stateObject = decodeOAuthState(state);
+    if (!stateObject || !stateCookieMatches(req, stateObject.nonce)) {
+      setOAuthStateCookie(req, res, "", true);
+      res.status(401).json({ error: "Sign-in state expired or did not match. Start sign-in again." });
+      return;
+    }
+    setOAuthStateCookie(req, res, "", true);
 
     try {
       const tokenResponse = await sdk.exchangeCodeForToken(code, state);

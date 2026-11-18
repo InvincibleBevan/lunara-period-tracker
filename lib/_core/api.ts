@@ -114,10 +114,18 @@ export async function getMe(): Promise<{
   lastSignedIn: string;
 } | null> {
   try {
-    const result = await apiCall<{ user: any }>("/api/auth/me");
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (Platform.OS !== "web") {
+      const sessionToken = await Auth.getSessionToken();
+      if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
+    }
+    const baseUrl = getApiBaseUrl().replace(/\/$/, "");
+    const response = await fetch(`${baseUrl}/api/auth/me`, { headers, credentials: "include" });
+    if (!response.ok) return null;
+    const result = await response.json() as { user?: any };
     return result.user || null;
   } catch {
-    console.error("[API] getMe failed");
+    // A missing/expired session or an offline server is an expected local-only state.
     return null;
   }
 }
