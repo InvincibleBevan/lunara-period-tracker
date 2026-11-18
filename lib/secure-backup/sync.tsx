@@ -5,7 +5,6 @@ import { Platform } from "react-native";
 import type { CycleData } from "@/lib/cycle-types";
 import { useCycleData } from "@/lib/cycle-data";
 import * as AuthApi from "@/lib/_core/api";
-import { startOAuthLogin } from "@/constants/oauth";
 import {
   decryptCycleData,
   deriveBackupKey,
@@ -36,7 +35,6 @@ type BackupSyncValue = {
   remote: RemoteBackup | null;
   busy: boolean;
   canRememberKey: boolean;
-  signIn: () => Promise<void>;
   refresh: () => Promise<void>;
   enableBackup: (passphrase: string, confirmPassphrase: string, rememberKey: boolean) => Promise<void>;
   unlockBackup: (passphrase: string, rememberKey: boolean) => Promise<void>;
@@ -227,7 +225,7 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
         updateRemote(null);
         updateKey(null);
         setStatus("signed-out");
-        setMessage("Sign in with Manus to back up or sync across your devices.");
+        setMessage("Secure cloud backup is unavailable while signed out. Your cycle data stays on this device.");
         return;
       }
       const storedPreferences = await readPreferences();
@@ -311,22 +309,13 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
     if (cycle.ready) void loadAccountAndBackup();
   }, [cycle.ready, loadAccountAndBackup]);
 
-  const signIn = useCallback(async () => {
-    setBusy(true);
-    try {
-      await startOAuthLogin();
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
   const refresh = useCallback(async () => {
     await loadAccountAndBackup();
   }, [loadAccountAndBackup]);
 
   const enableBackup = useCallback(async (passphrase: string, confirmPassphrase: string, rememberKey: boolean) => {
     const currentAccount = accountRef.current;
-    if (!currentAccount) throw new Error("Sign in with Manus before enabling secure backup.");
+    if (!currentAccount) throw new Error("An authenticated account is required to enable secure backup.");
     validatePassphrase(passphrase);
     if (passphrase !== confirmPassphrase) throw new Error("The two recovery passphrases do not match.");
     if (operationLock.current) return;
@@ -397,7 +386,7 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
 
   const unlockBackup = useCallback(async (passphrase: string, rememberKey: boolean) => {
     const currentAccount = accountRef.current;
-    if (!currentAccount) throw new Error("Sign in with Manus before unlocking secure backup.");
+    if (!currentAccount) throw new Error("An authenticated account is required to unlock secure backup.");
     validatePassphrase(passphrase);
     if (operationLock.current) return;
     operationLock.current = true;
@@ -502,7 +491,7 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
   const keepLocalCopy = useCallback(async () => {
     const currentAccount = accountRef.current;
     const currentKey = keyRef.current;
-    if (!currentAccount) throw new Error("Sign in with Manus before syncing.");
+    if (!currentAccount) throw new Error("An authenticated account is required to sync the encrypted backup.");
     if (!currentKey) {
       setStatus("locked");
       setMessage("Unlock the latest cloud copy first, or create a new encrypted backup from this device.");
@@ -541,7 +530,7 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
   const restoreRemoteCopy = useCallback(async () => {
     const currentAccount = accountRef.current;
     const currentKey = keyRef.current;
-    if (!currentAccount) throw new Error("Sign in with Manus before restoring.");
+    if (!currentAccount) throw new Error("An authenticated account is required to restore the encrypted backup.");
     if (operationLock.current) return;
     operationLock.current = true;
     setBusy(true);
@@ -599,7 +588,7 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
 
   const deleteCloudBackup = useCallback(async () => {
     const currentAccount = accountRef.current;
-    if (!currentAccount) throw new Error("Sign in with Manus before managing cloud backup.");
+    if (!currentAccount) throw new Error("An authenticated account is required to manage the encrypted cloud backup.");
     if (operationLock.current) return;
     operationLock.current = true;
     setBusy(true);
@@ -642,7 +631,6 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
     remote,
     busy,
     canRememberKey: Platform.OS !== "web",
-    signIn,
     refresh,
     enableBackup,
     unlockBackup,
@@ -651,7 +639,7 @@ export function BackupSyncProvider({ children }: { children: React.ReactNode }) 
     restoreRemoteCopy,
     setPaused,
     deleteCloudBackup,
-  }), [account, busy, deleteCloudBackup, enableBackup, keepLocalCopy, message, preferences, refresh, remote, restoreRemoteCopy, setPaused, signIn, status, syncNow, unlockBackup]);
+  }), [account, busy, deleteCloudBackup, enableBackup, keepLocalCopy, message, preferences, refresh, remote, restoreRemoteCopy, setPaused, status, syncNow, unlockBackup]);
 
   return <BackupSyncContext.Provider value={value}>{children}</BackupSyncContext.Provider>;
 }

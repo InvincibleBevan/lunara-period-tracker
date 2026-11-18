@@ -91,7 +91,7 @@ export default function TodayScreen() {
           <View style={styles.windowCopy}>
             <Text style={styles.windowEyebrow}>YOUR NEXT WINDOW</Text>
             <Text style={styles.windowTitle}>Fertile days begin {formatShortDate(metrics.fertileStart)}</Text>
-            <Text style={styles.windowSubtitle}>Estimated from your current cycle pattern.</Text>
+            <Text style={styles.windowSubtitle}>Lower-chance days are marked on your calendar; they are not guaranteed safe days or contraception.</Text>
           </View>
         </Card> : null}
 

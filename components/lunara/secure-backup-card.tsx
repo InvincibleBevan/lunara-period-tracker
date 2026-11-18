@@ -93,9 +93,6 @@ export function SecureBackupCard() {
         <Text style={styles.description}>{backup.message}</Text>
         <Text style={styles.privacy}>Cycle details are encrypted on this device before upload. Lunara and Manus cannot read the cloud copy or recover a lost passphrase.</Text>
 
-        {!backup.account ? (
-          <ActionButton label={backup.busy ? "Opening sign-in…" : "Sign in with Manus"} icon="log-in-outline" onPress={() => void backup.signIn().catch((error) => setFormError(error instanceof Error ? error.message : "Sign-in could not start."))} disabled={backup.busy || backup.status === "loading"} />
-        ) : null}
         {backup.account && !backup.enabled ? (
           <ActionButton label="Set up encrypted backup" icon="lock-closed-outline" onPress={() => openPassphrase("setup")} disabled={backup.busy || backup.status === "loading"} />
         ) : null}

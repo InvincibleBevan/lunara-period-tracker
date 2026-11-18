@@ -83,8 +83,8 @@ export default function CalendarScreen() {
             <Legend color={lunara.plum} label="Logged" />
             <Legend color={lunara.predicted} label="Predicted period" />
             <Legend color={lunara.fertile} label="Fertile" />
-            <Legend color={lunara.ovulation} label="Ovulation" />
             <Legend color={lunara.lowerChance} label="Lower chance*" />
+            <Legend color={lunara.ovulation} label="Ovulation" />
           </View>
         </Card>
 
