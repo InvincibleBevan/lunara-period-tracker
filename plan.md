@@ -2,7 +2,7 @@
 
 ## Product outcome
 
-Extend the existing Expo mobile app with an explicit, optional profile/cycle-data backup. Keep the current local AsyncStorage store and its offline behavior as the default. Do not migrate existing data to a server unless a user with an existing authenticated session opts in. Show clear account, encryption, recovery, sync, conflict, pause, and cloud-deletion states in the Profile screen.
+Extend the existing Expo mobile app with an explicit, optional profile/cycle-data backup. Keep the current local AsyncStorage store and its offline behavior as the default. Do not migrate existing data to a server unless a user with an existing authenticated session opts in. Show clear account, encryption, recovery, sync, conflict, pause, and cloud-deletion states in the Profile screen. In quick setup, make the user's first name a clearly visible editable field used for the private Today greeting; in the lower Today detail card, replace the fertile-window callout with the expected next-period date and days-away estimate.
 
 ## Architecture and project structure
 

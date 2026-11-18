@@ -52,8 +52,9 @@ export default function OnboardingScreen() {
         <Text style={styles.subtitle}>A few details help Lunara color your calendar and estimate what’s next. You can change them any time.</Text>
 
         <Card style={styles.formCard}>
-          <Text style={styles.fieldLabel}>YOUR NAME (OPTIONAL)</Text>
-          <TextInput value={firstName} onChangeText={setFirstName} placeholder="What should we call you?" placeholderTextColor={lunara.mutedLight} style={styles.nameInput} autoCapitalize="words" returnKeyType="done" />
+          <Text style={styles.fieldLabel}>YOUR NAME</Text>
+          <TextInput accessibilityLabel="Your name" value={firstName} onChangeText={setFirstName} placeholder="Enter your name" placeholderTextColor={lunara.mutedLight} style={styles.nameInput} autoCapitalize="words" maxLength={80} returnKeyType="done" />
+          <Text style={styles.nameHint}>Used in your Today greeting; optional.</Text>
           <View style={styles.divider} />
           <Stepper label="Cycle length" hint="From one period start to the next" value={cycleLength} min={21} max={45} onChange={setCycleLength} />
           <View style={styles.divider} />
@@ -106,6 +107,7 @@ const styles = StyleSheet.create({
   formCard: { marginTop: 17, padding: 18 },
   fieldLabel: { color: lunara.muted, fontSize: 9, letterSpacing: 1, fontWeight: "800" },
   nameInput: { color: lunara.ink, fontFamily: lunara.serif, fontSize: 18, paddingVertical: 7, paddingHorizontal: 0 },
+  nameHint: { color: lunara.muted, fontSize: 10, marginTop: -2, marginBottom: 3 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: lunara.line, marginVertical: lunara.spacing.xs },
   stepperRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   stepperCopy: { flex: 1 },

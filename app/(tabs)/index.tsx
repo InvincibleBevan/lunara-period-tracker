@@ -87,11 +87,11 @@ export default function TodayScreen() {
         </View>
 
         {metrics.hasCycle ? <Card style={styles.windowCard}>
-          <View style={styles.windowIcon}><Ionicons name="leaf-outline" color={lunara.sageDark} size={19} /></View>
+          <View style={styles.windowIcon}><Ionicons name="calendar-outline" color={lunara.plum} size={19} /></View>
           <View style={styles.windowCopy}>
-            <Text style={styles.windowEyebrow}>YOUR NEXT WINDOW</Text>
-            <Text style={styles.windowTitle}>Fertile days begin {formatShortDate(metrics.fertileStart)}</Text>
-            <Text style={styles.windowSubtitle}>Lower-chance days are marked on your calendar; they are not guaranteed safe days or contraception.</Text>
+            <Text style={styles.windowEyebrow}>NEXT PERIOD</Text>
+            <Text style={styles.windowTitle}>Expected {formatShortDate(metrics.nextPeriod)}</Text>
+            <Text style={styles.windowSubtitle}>{metrics.daysUntilPeriod === 0 ? "Estimated today" : `${metrics.daysUntilPeriod} ${metrics.daysUntilPeriod === 1 ? "day" : "days"} away · Estimated from your cycle.`}</Text>
           </View>
         </Card> : null}
 
@@ -133,10 +133,10 @@ const styles = StyleSheet.create({
   quickRow: { flexDirection: "row", gap: 9, marginBottom: lunara.spacing.section },
   quickItem: { flex: 1, backgroundColor: lunara.surface, borderRadius: 20, paddingVertical: 12, alignItems: "center", gap: 6, shadowColor: lunara.plumDark, shadowOpacity: 0.04, shadowRadius: 12, elevation: 1 },
   quickText: { color: lunara.ink, fontSize: 12, fontWeight: "800" },
-  windowCard: { flexDirection: "row", alignItems: "center", gap: 13, backgroundColor: lunara.sageSurface, marginBottom: lunara.spacing.section },
-  windowIcon: { height: 42, width: 42, borderRadius: 21, backgroundColor: lunara.sageTint, alignItems: "center", justifyContent: "center" },
+  windowCard: { flexDirection: "row", alignItems: "center", gap: 13, backgroundColor: lunara.surfaceTint, marginBottom: lunara.spacing.section },
+  windowIcon: { height: 42, width: 42, borderRadius: 21, backgroundColor: lunara.blush, alignItems: "center", justifyContent: "center" },
   windowCopy: { flex: 1 },
-  windowEyebrow: { color: lunara.sageLabel, fontWeight: "800", fontSize: lunara.type.label, letterSpacing: 1 },
+  windowEyebrow: { color: lunara.plum, fontWeight: "800", fontSize: lunara.type.label, letterSpacing: 1 },
   windowTitle: { color: lunara.ink, fontSize: 15, fontWeight: "800", marginTop: 3 },
   windowSubtitle: { color: lunara.muted, fontSize: 12, marginTop: 3 },
   noteCard: { backgroundColor: lunara.plum, overflow: "hidden" },
