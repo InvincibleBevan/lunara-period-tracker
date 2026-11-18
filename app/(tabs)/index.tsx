@@ -14,6 +14,7 @@ export default function TodayScreen() {
   const { data, ready } = useCycleData();
   const didRedirectToOnboarding = useRef(false);
   const metrics = getCycleMetrics(data);
+  const hasFutureOnlyCycle = !metrics.hasCycle && data.cycles.length > 0;
   const firstName = data.profile.discreetMode ? "there" : data.profile.firstName;
   const quickLogs = [
     { label: "Mood", icon: "happy-outline" as const, tone: "blush" as const },
@@ -69,8 +70,8 @@ export default function TodayScreen() {
           </View>
         </Card> : <Card style={styles.emptyCycleCard}>
           <IconBubble name="calendar-outline" tone="plum" />
-          <Text style={styles.emptyCycleTitle}>Add your last period to begin</Text>
-          <Text style={styles.emptyCycleText}>Choose the first day on your calendar and Lunara will start shaping your forecasts.</Text>
+          <Text style={styles.emptyCycleTitle}>{hasFutureOnlyCycle ? "Your saved period date is in the future" : "Add your last period to begin"}</Text>
+          <Text style={styles.emptyCycleText}>{hasFutureOnlyCycle ? "Lunara skips future period dates in today’s estimate. Open your calendar, choose the actual first day (today or earlier), then Add." : "Choose the first day on your calendar and Lunara will start shaping your forecasts."}</Text>
           <TouchableOpacity onPress={() => router.push("/(tabs)/calendar")} style={styles.emptyCycleAction}><Text style={styles.emptyCycleActionText}>Open calendar</Text><Ionicons name="arrow-forward" size={16} color={lunara.plum} /></TouchableOpacity>
         </Card>}
 

@@ -23,3 +23,10 @@ Backup stays off until the user signs in, enters and confirms a recovery passphr
 ## Implementation dependencies and serving
 
 Reuse the installed Expo Crypto AES-GCM and random-byte support, `@noble/hashes` for yielding PBKDF2-HMAC-SHA-256, Expo SecureStore, the existing Manus OAuth/session system, Express API, Drizzle/MySQL managed database, and existing Expo Metro/API ports. Do not add an independent authentication provider or a second server. Apply only the additive backup-table migration; the managed development and published deployments share the database.
+
+
+## Cycle forecast and calendar correction
+
+- In `lib/cycle-utils.ts`, anchor Today forecasts to the latest recorded period start on or before the current local date; future-dated records must not shift the current period estimate. Compute the next-period estimate from that anchor using the configured cycle length and clamp overdue countdowns at zero instead of inheriting a distant future record.
+- Add a distinct lower-chance calendar status for days outside the estimated period and fertile window, especially the days leading into the estimated fertile window. Use calm, distinguishable palette colors and explain in calendar copy that these are estimates, not guaranteed safe days or contraception. Never label a cycle-prediction date as medically safe.
+- Prevent creating a recorded period for a future calendar date. Preserve recorded period entries, user-edited history, existing routes, and local cycle data.

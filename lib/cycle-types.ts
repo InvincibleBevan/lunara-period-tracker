@@ -41,4 +41,4 @@ export type CycleData = {
 };
 
 export type CyclePhase = "Menstrual" | "Follicular" | "Ovulation" | "Luteal";
-export type DayStatus = "recorded" | "predicted" | "fertile" | "ovulation" | "none";
+export type DayStatus = "recorded" | "predicted" | "fertile" | "ovulation" | "lowerChance" | "none";

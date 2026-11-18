@@ -47,14 +47,22 @@ export function latestCycle(cycles: PeriodCycle[]) {
   return [...cycles].sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
 }
 
+function latestCycleOnOrBefore(cycles: PeriodCycle[], value: Date | string) {
+  const date = typeof value === "string" ? value : dateToIso(value);
+  return cycles
+    .filter((cycle) => cycle.startDate <= date)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+}
+
 export function getCycleMetrics(data: CycleData, reference = new Date()) {
-  const currentCycle = latestCycle(data.cycles);
+  const referenceDate = atNoon(reference);
+  const currentCycle = latestCycleOnOrBefore(data.cycles, referenceDate);
   const cycleLength = data.profile.cycleLength;
   const periodDuration = data.profile.periodDuration;
-  const start = atNoon(currentCycle?.startDate ?? reference);
-  const day = currentCycle ? Math.max(1, daysBetween(start, reference) + 1) : 0;
+  const start = atNoon(currentCycle?.startDate ?? referenceDate);
+  const day = currentCycle ? Math.max(1, daysBetween(start, referenceDate) + 1) : 0;
   const nextPeriod = addDays(start, cycleLength);
-  const daysUntilPeriod = currentCycle ? Math.max(0, daysBetween(reference, nextPeriod)) : cycleLength;
+  const daysUntilPeriod = currentCycle ? Math.max(0, daysBetween(referenceDate, nextPeriod)) : cycleLength;
   const ovulationDay = Math.max(periodDuration + 1, cycleLength - 14);
   const ovulation = addDays(start, ovulationDay - 1);
   const fertileStart = addDays(ovulation, -5);
@@ -73,7 +81,7 @@ export function getDayStatus(data: CycleData, value: Date): DayStatus {
   const recorded = data.cycles.find((cycle) => isBetween(iso, cycle.startDate, cycle.endDate));
   if (recorded) return "recorded";
 
-  const latest = latestCycle(data.cycles);
+  const latest = latestCycleOnOrBefore(data.cycles, iso);
   if (!latest) return "none";
   const offset = daysBetween(latest.startDate, value);
   const cycleIndex = Math.floor(offset / data.profile.cycleLength);
@@ -85,6 +93,7 @@ export function getDayStatus(data: CycleData, value: Date): DayStatus {
   const ovulation = addDays(projectedStart, ovulationDay - 1);
   if (dateToIso(value) === dateToIso(ovulation)) return "ovulation";
   if (isBetween(value, addDays(ovulation, -5), addDays(ovulation, 1))) return "fertile";
+  if (isBetween(value, projectedStart, addDays(projectedStart, data.profile.cycleLength - 1))) return "lowerChance";
   return "none";
 }
 

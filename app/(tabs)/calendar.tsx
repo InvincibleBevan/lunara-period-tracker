@@ -17,6 +17,7 @@ const statusStyle = (status: DayStatus) => {
   if (status === "predicted") return { backgroundColor: lunara.predicted, color: lunara.plumDark };
   if (status === "fertile") return { backgroundColor: lunara.fertile, color: lunara.sageDark };
   if (status === "ovulation") return { backgroundColor: lunara.ovulation, color: lunara.goldDark };
+  if (status === "lowerChance") return { backgroundColor: lunara.lowerChance, color: lunara.sageDark };
   return { backgroundColor: "transparent", color: lunara.ink };
 };
 
@@ -37,6 +38,8 @@ export default function CalendarScreen() {
 
   const selectedDate = new Date(`${selected}T12:00:00`);
   const selectedStatus = getDayStatus(data, selectedDate);
+  const today = dateToIso(new Date());
+  const futureSelected = selected > today;
   const latestCycles = [...data.cycles].sort((a, b) => b.startDate.localeCompare(a.startDate));
 
   const shiftCycle = (id: string, days: number) => {
@@ -81,6 +84,7 @@ export default function CalendarScreen() {
             <Legend color={lunara.predicted} label="Predicted period" />
             <Legend color={lunara.fertile} label="Fertile" />
             <Legend color={lunara.ovulation} label="Ovulation" />
+            <Legend color={lunara.lowerChance} label="Lower chance*" />
           </View>
         </Card>
 
@@ -88,12 +92,13 @@ export default function CalendarScreen() {
           <IconBubble name={selectedStatus === "recorded" ? "water" : selectedStatus === "fertile" ? "leaf" : "calendar-outline"} tone={selectedStatus === "fertile" ? "sage" : "blush"} />
           <View style={styles.selectedCopy}>
             <Text style={styles.selectedDate}>{formatLongDate(selectedDate)}</Text>
-            <Text style={styles.selectedText}>{selectedStatus === "recorded" ? "Period recorded" : selectedStatus === "predicted" ? "Predicted period day" : selectedStatus === "fertile" ? "Estimated fertile window" : selectedStatus === "ovulation" ? "Estimated ovulation" : "Open for a private check-in"}</Text>
+            <Text style={styles.selectedText}>{selectedStatus === "recorded" ? (selected > today ? "Future date saved; not used in today’s estimate" : "Period recorded") : selectedStatus === "predicted" ? "Predicted period day" : selectedStatus === "fertile" ? "Estimated fertile window" : selectedStatus === "ovulation" ? "Estimated ovulation" : selectedStatus === "lowerChance" ? "Outside estimated fertile window—not a safe-day guarantee" : "Open for a private check-in"}</Text>
           </View>
           <TouchableOpacity onPress={() => router.push({ pathname: "/(tabs)/log", params: { date: selected } })}><Text style={styles.logLink}>Log</Text></TouchableOpacity>
         </Card>
 
-        <SectionHeading eyebrow="Your record" title="Period history" action="Add" onAction={() => addPeriod(selected)} />
+        <SectionHeading eyebrow="Your record" title="Period history" action={futureSelected ? undefined : "Add"} onAction={() => { if (!futureSelected) addPeriod(selected); }} />
+        {futureSelected ? <Text style={styles.historyHint}>You can record a period only for today or an earlier date.</Text> : null}
         <Card style={styles.historyCard}>
           {latestCycles.length === 0 ? <View style={styles.emptyHistory}><Text style={styles.emptyHistoryTitle}>No periods recorded yet</Text><Text style={styles.emptyHistoryText}>Choose a date above, then tap Add to start a private timeline.</Text></View> : latestCycles.map((cycle, index) => {
             const isEditing = editingId === cycle.id;
@@ -103,7 +108,7 @@ export default function CalendarScreen() {
                   <View style={styles.historyDot} />
                   <View style={styles.historyCopy}>
                     <Text style={styles.historyTitle}>{formatShortDate(cycle.startDate)} — {formatShortDate(cycle.endDate)}</Text>
-                    <Text style={styles.historyMeta}>Recorded period · {Math.round((new Date(`${cycle.endDate}T12:00:00`).getTime() - new Date(`${cycle.startDate}T12:00:00`).getTime()) / 86400000) + 1} days</Text>
+                    <Text style={styles.historyMeta}>{cycle.startDate > today ? "Future date saved · not used in today’s estimate" : `Recorded period · ${Math.round((new Date(`${cycle.endDate}T12:00:00`).getTime() - new Date(`${cycle.startDate}T12:00:00`).getTime()) / 86400000) + 1} days`}</Text>
                   </View>
                   <Ionicons name={isEditing ? "chevron-up" : "chevron-down"} size={17} color={lunara.mutedLight} />
                 </TouchableOpacity>
@@ -112,14 +117,14 @@ export default function CalendarScreen() {
                   <View style={styles.editControls}>
                     <TouchableOpacity style={styles.editButton} onPress={() => shiftCycle(cycle.id, -1)}><Ionicons name="remove" size={16} color={lunara.plum} /></TouchableOpacity>
                     <Text style={styles.editDate}>{formatShortDate(cycle.startDate)}</Text>
-                    <TouchableOpacity style={styles.editButton} onPress={() => shiftCycle(cycle.id, 1)}><Ionicons name="add" size={16} color={lunara.plum} /></TouchableOpacity>
+                    <TouchableOpacity disabled={cycle.startDate >= today} style={[styles.editButton, cycle.startDate >= today && styles.disabledEditButton]} onPress={() => shiftCycle(cycle.id, 1)}><Ionicons name="add" size={16} color={cycle.startDate >= today ? lunara.mutedLight : lunara.plum} /></TouchableOpacity>
                   </View>
                 </View> : null}
               </View>
             );
           })}
         </Card>
-        <View style={styles.footerNote}><MiniPill label="Local-only timeline" /><Text style={styles.footerText}>Predictions adapt to your edits.</Text></View>
+        <View style={styles.footerNote}><MiniPill label="Local-only timeline" /><Text style={styles.footerText}>*Cycle estimates aren’t contraception.</Text></View>
         <View style={{ height: 28 }} />
       </ScrollView>
     </SafeAreaView>
@@ -156,6 +161,7 @@ const styles = StyleSheet.create({
   selectedText: { color: lunara.muted, fontSize: 12, marginTop: 3 },
   logLink: { color: lunara.plum, fontSize: 13, fontWeight: "800" },
   historyCard: { paddingVertical: 3, paddingHorizontal: 17 },
+  historyHint: { color: lunara.muted, fontSize: 11, marginTop: -12, marginBottom: 10 },
   emptyHistory: { paddingVertical: 17 },
   emptyHistoryTitle: { color: lunara.ink, fontSize: 14, fontWeight: "800" },
   emptyHistoryText: { color: lunara.muted, fontSize: 12, lineHeight: 17, marginTop: 4 },
@@ -170,6 +176,7 @@ const styles = StyleSheet.create({
   editHint: { color: lunara.muted, fontSize: 11, marginBottom: 9 },
   editControls: { flexDirection: "row", alignItems: "center", gap: 11 },
   editButton: { height: 30, width: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: lunara.surface },
+  disabledEditButton: { opacity: 0.55 },
   editDate: { color: lunara.plumDark, fontWeight: "800", fontSize: 13, minWidth: 72, textAlign: "center" },
   footerNote: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 },
   footerText: { color: lunara.muted, fontSize: 11 },

@@ -77,11 +77,15 @@ export function CycleProvider({ children }: { children: React.ReactNode }) {
       };
       return { ...current, logs: { ...current.logs, [date]: { ...existing, ...patch, date } } };
     }),
-    updateCycle: (id, patch) => setData((current) => ({
-      ...current,
-      cycles: current.cycles.map((cycle) => cycle.id === id ? { ...cycle, ...patch } : cycle),
-    })),
+    updateCycle: (id, patch) => setData((current) => {
+      if (patch.startDate && patch.startDate > dateToIso(new Date())) return current;
+      return {
+        ...current,
+        cycles: current.cycles.map((cycle) => cycle.id === id ? { ...cycle, ...patch } : cycle),
+      };
+    }),
     addPeriod: (startDate, duration) => setData((current) => {
+      if (startDate > dateToIso(new Date())) return current;
       const length = duration ?? current.profile.periodDuration;
       const next: PeriodCycle = {
         id: `cycle-${Date.now()}`,

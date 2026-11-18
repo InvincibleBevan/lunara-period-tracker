@@ -27,6 +27,7 @@ export const lunara = {
   roseBorder: "#C57094",
   predicted: "#F2BFD0",
   fertile: "#CFE2CA",
+  lowerChance: "#E3EEE0",
   ovulation: "#F3D99F",
   onPlum: "#FFF9FB",
   onPlumMuted: "#EBC6D6",
