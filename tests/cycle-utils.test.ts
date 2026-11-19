@@ -12,7 +12,7 @@ function makeData(cycles: CycleData["cycles"]): CycleData {
       cycleLength: 28,
       periodDuration: 5,
       goals: [],
-      reminderPreferences: { period: true, fertile: false, daily: false },
+      reminderPreferences: { period: true, ovulation: false, lowerChance: false, daily: false },
       discreetMode: false,
       onboarded: true,
     },

@@ -20,7 +20,8 @@ export type PeriodCycle = {
 
 export type ReminderPreferences = {
   period: boolean;
-  fertile: boolean;
+  ovulation: boolean;
+  lowerChance: boolean;
   daily: boolean;
 };
 

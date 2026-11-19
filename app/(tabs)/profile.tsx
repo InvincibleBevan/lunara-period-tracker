@@ -5,13 +5,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Card, ListRow, MiniPill, pageStyles, SectionHeading, ToggleRow, Wordmark } from "@/components/lunara/primitives";
 import { lunara } from "@/constants/lunara";
+import { useAppLock } from "@/lib/app-lock";
 import { useCycleData } from "@/lib/cycle-data";
+import { requestCycleReminderPermission } from "@/lib/cycle-reminders";
 import { SecureBackupCard } from "@/components/lunara/secure-backup-card";
 
 const GOALS = ["Understand my patterns", "Plan ahead", "Prepare appointments", "Try to conceive"];
 
 export default function ProfileScreen() {
   const { data, updateProfile, clearLocalData } = useCycleData();
+  const { enabled: appLockEnabled, available: appLockAvailable, enable: enableAppLock, disable: disableAppLock } = useAppLock();
   const [showCycleSettings, setShowCycleSettings] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -22,8 +25,21 @@ export default function ProfileScreen() {
     updateProfile({ goals });
   };
 
-  const toggleReminder = (key: "period" | "fertile" | "daily", value: boolean) => {
+  const toggleReminder = async (key: "period" | "ovulation" | "lowerChance", value: boolean) => {
+    if (value) {
+      const granted = await requestCycleReminderPermission();
+      if (!granted) {
+        setNotice("Notifications were not enabled. You can allow them in your device settings.");
+        return;
+      }
+    }
     updateProfile({ reminderPreferences: { ...profile.reminderPreferences, [key]: value } });
+    setNotice(value ? "Reminder preference saved on this device." : "Reminder turned off on this device.");
+  };
+
+  const toggleAppLock = async (value: boolean) => {
+    const result = value ? await enableAppLock() : await disableAppLock();
+    setNotice(result.message);
   };
 
   const exportData = async () => {
@@ -63,17 +79,18 @@ export default function ProfileScreen() {
 
         <SectionHeading eyebrow="A little nudge" title="Reminder preferences" />
         <Card style={styles.reminderCard}>
-          <ToggleRow icon="calendar-outline" title="Period forecast" subtitle="A gentle heads-up before your estimate" value={profile.reminderPreferences.period} onValueChange={(value) => toggleReminder("period", value)} />
-          <ToggleRow icon="leaf-outline" title="Fertile window" subtitle="Optional cycle-window check-in" value={profile.reminderPreferences.fertile} onValueChange={(value) => toggleReminder("fertile", value)} />
-          <ToggleRow icon="create-outline" title="Daily check-in" subtitle="A private moment to log how you feel" value={profile.reminderPreferences.daily} onValueChange={(value) => toggleReminder("daily", value)} last />
+          <ToggleRow icon="calendar-outline" title="Period start" subtitle="On the estimated first day" value={profile.reminderPreferences.period} onValueChange={(value) => { void toggleReminder("period", value); }} />
+          <ToggleRow icon="sparkles-outline" title="Ovulation day" subtitle="On the estimated ovulation day" value={profile.reminderPreferences.ovulation} onValueChange={(value) => { void toggleReminder("ovulation", value); }} />
+          <ToggleRow icon="leaf-outline" title="Lower-chance days" subtitle="At the start of an estimated window" value={profile.reminderPreferences.lowerChance} onValueChange={(value) => { void toggleReminder("lowerChance", value); }} last />
         </Card>
-        <Text style={styles.reminderNote}>Preferences are stored privately on this device. Turn off any reminder whenever you need quiet.</Text>
+        <Text style={styles.reminderNote}>Reminders are scheduled on this device, with discreet lock-screen text. Lower-chance dates are estimates—not guaranteed safe days or contraception.</Text>
 
         <SecureBackupCard />
 
         <SectionHeading eyebrow="Privacy first" title="Your data, held close" />
         <Card style={styles.privacyCard}>
           <ToggleRow icon="eye-off-outline" title="Discreet presentation" subtitle="Hide your name on the Today screen" value={profile.discreetMode} onValueChange={(discreetMode) => updateProfile({ discreetMode })} />
+          {appLockAvailable ? <ToggleRow icon="finger-print" title="Biometrics / device PIN" subtitle="Require your phone’s lock to reopen Lunara" value={appLockEnabled} onValueChange={(value) => { void toggleAppLock(value); }} /> : <ListRow icon="finger-print" title="App lock" subtitle="Available in the installed iOS or Android app" />}
           <ListRow icon="download-outline" title="Export private data" subtitle="Create a portable copy of your cycle entries" onPress={exportData} />
           <ListRow icon="trash-outline" title="Delete local data" subtitle="Remove entries from this device" onPress={() => setDeleteOpen(true)} last />
         </Card>

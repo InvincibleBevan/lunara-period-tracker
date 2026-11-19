@@ -49,9 +49,10 @@ const BackupSyncContext = createContext<BackupSyncValue | null>(null);
 
 function isBlankLocalData(data: CycleData): boolean {
   const { profile } = data;
+  // Earlier releases persisted `period: true` as the untouched default; it is not customization on a blank profile.
   return !profile.onboarded && !profile.firstName && profile.cycleLength === 28 && profile.periodDuration === 5 &&
-    profile.goals.length === 0 && !profile.discreetMode && profile.reminderPreferences.period &&
-    !profile.reminderPreferences.fertile && !profile.reminderPreferences.daily &&
+    profile.goals.length === 0 && !profile.discreetMode &&
+    !profile.reminderPreferences.ovulation && !profile.reminderPreferences.lowerChance && !profile.reminderPreferences.daily &&
     data.cycles.length === 0 && Object.keys(data.logs).length === 0;
 }
 

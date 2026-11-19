@@ -27,12 +27,37 @@ function makeEmptyData(): CycleData {
       cycleLength: 28,
       periodDuration: 5,
       goals: [],
-      reminderPreferences: { period: true, fertile: false, daily: false },
+      reminderPreferences: { period: false, ovulation: false, lowerChance: false, daily: false },
       discreetMode: false,
       onboarded: false,
     },
     cycles: [],
     logs: {},
+  };
+}
+
+function normalizeCycleData(value: unknown): CycleData {
+  const defaults = makeEmptyData();
+  if (!value || typeof value !== "object") return defaults;
+  const saved = value as Partial<CycleData>;
+  const savedProfile = saved.profile ?? defaults.profile;
+  const oldPreferences = savedProfile.reminderPreferences as (Partial<CycleProfile["reminderPreferences"]> & { fertile?: boolean }) | undefined;
+
+  return {
+    ...defaults,
+    ...saved,
+    profile: {
+      ...defaults.profile,
+      ...savedProfile,
+      reminderPreferences: {
+        period: typeof oldPreferences?.period === "boolean" ? oldPreferences.period : false,
+        ovulation: typeof oldPreferences?.ovulation === "boolean" ? oldPreferences.ovulation : Boolean(oldPreferences?.fertile),
+        lowerChance: typeof oldPreferences?.lowerChance === "boolean" ? oldPreferences.lowerChance : false,
+        daily: typeof oldPreferences?.daily === "boolean" ? oldPreferences.daily : false,
+      },
+    },
+    cycles: Array.isArray(saved.cycles) ? saved.cycles : defaults.cycles,
+    logs: saved.logs && typeof saved.logs === "object" ? saved.logs : defaults.logs,
   };
 }
 
@@ -44,7 +69,7 @@ export function CycleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
-        if (saved) setData(JSON.parse(saved) as CycleData);
+        if (saved) setData(normalizeCycleData(JSON.parse(saved)));
       })
       .catch(() => undefined)
       .finally(() => setReady(true));
@@ -94,7 +119,7 @@ export function CycleProvider({ children }: { children: React.ReactNode }) {
       };
       return { ...current, cycles: [next, ...current.cycles] };
     }),
-    replaceData: (replacement) => setData(replacement),
+    replaceData: (replacement) => setData(normalizeCycleData(replacement)),
     clearLocalData: async () => {
       skipNextPersist.current = true;
       await AsyncStorage.multiRemove([STORAGE_KEY, LEGACY_STORAGE_KEY]);
